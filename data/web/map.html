@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="郑州房产地理信息系统：全部房源位置聚合（楼栋/小区/商圈）、同位置房源列表、区县均价、小区质心、OSM 公共设施与服务设施图层。">
+  <title>房产地图 · 郑州房产地理信息系统</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="assets/app.css?v=20270102c">
+  <link rel="stylesheet" href="assets/business.css?v=20270102c">
+  <link rel="stylesheet" href="assets/loan.css?v=20270102c">
+  <link rel="stylesheet" href="assets/atlas.css?v=20270102j">
+</head>
+<body class="map-page" data-page="map">
+<svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false">
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="ic-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="ic-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="ic-calculator" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="ic-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="ic-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="ic-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="ic-building" viewBox="0 0 24 24"><path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-5h6v5M8 10h.01M12 10h.01M16 10h.01M8 13h.01M12 13h.01M16 13h.01"/></symbol>
+  <symbol id="ic-road" viewBox="0 0 24 24"><path d="M6 21 9 3M18 21 15 3M12 5v2M12 11v2M12 17v2"/></symbol>
+  <symbol id="ic-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></symbol>
+  <symbol id="ic-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+  <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="ic-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.2 1 5.8L12 17.1l-5.2 2.7 1-5.8-4.3-4.2 5.9-.9L12 3.6Z"/></symbol>
+  <symbol id="ic-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="ic-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="ic-bld-high" viewBox="0 0 24 24"><path d="M8 21V5l8-2v18"/><path d="M8 9h8M8 13h8M8 17h8"/><path d="M5 21h14"/></symbol>
+  <symbol id="ic-bld-mid" viewBox="0 0 24 24"><path d="M6 21V8l6-3 6 3v13"/><path d="M9 11h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01M9 19h6"/><path d="M4 21h16"/></symbol>
+  <symbol id="ic-bld-multi" viewBox="0 0 24 24"><path d="M5 21V10l7-4 7 4v11"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01M10 21v-3h4v3"/><path d="M3 21h18"/></symbol>
+  <symbol id="ic-bld-low" viewBox="0 0 24 24"><path d="M3 11.5 12 5l9 6.5V20H3v-8.5Z"/><path d="M9.5 20v-5h5v5"/><path d="M3 20h18"/></symbol>
+  <symbol id="ic-bld-garden" viewBox="0 0 24 24"><path d="M3 12l6-5 6 5v8H3v-8Z"/><path d="M7 20v-4h4v4"/><path d="M18 20v-7"/><path d="M18 13c-2 0-3 1.4-3 3s1.6 2.6 3 2.6 3-1 3-2.6-1-3-3-3Z"/></symbol>
+  <symbol id="ic-bld-villa" viewBox="0 0 24 24"><path d="M2 20v-7l5-4 5 4 5-4 5 4v7H2Z"/><path d="M6 20v-4h4v4M14 20v-4h4v4"/><path d="M17 8V5h2v5"/><path d="M1 20h22"/></symbol>
+  <symbol id="ic-bld-residential" viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12H4Z"/><path d="M9 21v-7h6v7"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
+  <symbol id="ic-poi-subway" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9 21l1.5-4M15 21l-1.5-4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></symbol>
+  <symbol id="ic-poi-school" viewBox="0 0 24 24"><path d="m3 9 9-4 9 4-9 4-9-4Z"/><path d="M7 11v4.5c3 2 7 2 10 0V11"/><path d="M21 9v6"/></symbol>
+  <symbol id="ic-poi-hospital" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="ic-poi-park" viewBox="0 0 24 24"><path d="M12 21v-6"/><circle cx="12" cy="8" r="4"/><circle cx="7.5" cy="13" r="3"/><circle cx="16.5" cy="13" r="3"/></symbol>
+  <symbol id="ic-poi-mall" viewBox="0 0 24 24"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></symbol>
+</svg>
+<header class="site-header">
+  <div class="wrap inner">
+    <a class="brand" href="map" aria-label="郑州房产地理信息系统首页">
+      <span class="brand-mark">郑</span>
+      <span class="brand-name"><strong>郑州房产地理信息系统</strong><span>ZHENGZHOU REAL ESTATE GIS</span></span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a class="active" href="map">地图</a>
+      <a href="trends">行情</a>
+    </nav>
+    <div class="map-topbar" aria-label="图例与工具">
+      <div class="map-legend" aria-label="图例">
+        <div class="legend-set" id="legend-district">
+          <div class="legend-head"><span>区县均价</span><em id="legend-district-metric">行情参考均价 · 元/㎡</em></div>
+          <div class="legend-bar" id="legend-district-bar" aria-hidden="true"><i style="background:#0f6f8a"></i><i style="background:#2f9e8f"></i><i style="background:#8fbf73"></i><i style="background:#d9a441"></i><i style="background:#e08a4c"></i><i style="background:#c8435a"></i></div>
+          <div class="legend-labels"><span>&lt;5千</span><span>5千–7.5千</span><span>7.5千–9千</span><span>9千–1.05万</span><span>1.05万–1.4万</span><span>≥1.4万</span></div>
+        </div>
+        <div class="legend-set" id="legend-price" hidden>
+          <div class="legend-head"><span>房源 / 街道单价</span><em>元/㎡</em></div>
+          <div class="legend-bar" id="legend-price-bar" aria-hidden="true"><i style="background:#0f6f8a"></i><i style="background:#2f9e8f"></i><i style="background:#d9a441"></i><i style="background:#e08a4c"></i><i style="background:#c8435a"></i></div>
+          <div class="legend-labels"><span>&lt;7千</span><span>7千–1万</span><span>1万–1.4万</span><span>1.4万–2万</span><span>≥2万</span></div>
+        </div>
+      </div>
+      <div class="map-hud">
+        <div class="map-count-card">
+          <span id="hud-scope">当前筛选</span>
+          <div class="hud-main"><strong id="hud-count">—</strong><span id="hud-unit">当前视野房源</span></div>
+        </div>
+        <button type="button" class="loan-open-btn" id="loan-open" aria-label="贷款计算器" title="贷款计算器"><svg class="ic" aria-hidden="true"><use href="#ic-calculator"></use></svg><span>贷款计算器</span></button>
+        <button type="button" class="list-toggle-btn" id="result-toggle" aria-controls="result-panel" aria-expanded="false" aria-label="房源列表" title="房源列表"><svg class="ic" aria-hidden="true"><use href="#ic-list"></use></svg><span>房源列表</span></button>
+        <button type="button" class="fav-toggle-btn" id="fav-toggle" aria-controls="fav-panel" aria-expanded="false" aria-label="收藏夹" title="收藏夹"><svg class="ic" aria-hidden="true"><use href="#ic-star"></use></svg><span>收藏夹</span><em class="fav-count" id="fav-count" hidden>0</em></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="map-layout">
+  <aside class="map-panel" aria-label="搜索与筛选">
+    <div class="panel-head">
+      <div class="panel-title"><span class="panel-kicker">ZHENGZHOU · MAP</span><h2>房产地图</h2></div>
+      <span class="state full" id="map-live-state">API 实时</span>
+    </div>
+    <div class="map-search" id="map-search">
+      <div class="search-field">
+        <svg class="ic" aria-hidden="true"><use href="#ic-search"></use></svg>
+        <input id="map-search-input" type="search" placeholder="搜索小区、街道、商圈或关键词" autocomplete="off" spellcheck="false" aria-label="搜索小区、街道、商圈或关键词">
+        <button type="button" class="search-clear" id="map-search-clear" hidden aria-label="清空搜索"><svg class="ic" aria-hidden="true"><use href="#ic-x"></use></svg></button>
+      </div>
+      <div class="search-results" id="map-search-results" hidden role="listbox"></div>
+    </div>
+    <div class="panel-body">
+      <div class="mode-banner" id="map-mode"></div>
+      <div class="filter-head"><svg class="ic" aria-hidden="true"><use href="#ic-sliders"></use></svg><span>筛选</span></div>
+      <div class="form-row">
+        <div class="form-group" style="grid-column:span 2;margin-bottom:10px">
+          <label class="filter-label" for="m-district">区域</label>
+          <select id="m-district"><option value="">郑州市全部区域</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="filter-label" for="m-source">来源</label><select id="m-source"><option value="">全部来源</option><option value="fang">房天下</option><option value="ke">贝壳找房</option><option value="lianjia">链家</option><option value="anjuke">安居客</option></select></div>
+        <div class="form-group"><label class="filter-label" for="m-rooms">户型</label><select id="m-rooms"><option value="">不限</option><option value="1">一室</option><option value="2">二室</option><option value="3">三室</option><option value="4">四室</option><option value="5">五室及以上</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="filter-label" for="m-min">单价下限 元/㎡</label><input id="m-min" type="number" min="0" step="1000" placeholder="不限"></div>
+        <div class="form-group"><label class="filter-label" for="m-max">单价上限 元/㎡</label><input id="m-max" type="number" min="0" step="1000" placeholder="不限"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="filter-label" for="m-type">房源类型</label><select id="m-type"><option value="">全部（二手房 + 新房）</option><option value="ershoufang">二手房</option><option value="xinfang">新房楼盘</option></select></div>
+        <div class="form-group"><label class="filter-label" for="m-status">新房销售状态</label><select id="m-status"><option value="">不限</option><option value="在售">在售</option><option value="待售">待售</option><option value="售罄">售罄</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="filter-label" for="m-build">建筑年代</label><select id="m-build"><option value="">不限</option><option value="2020-" data-min="2020">2020 年及以后</option><option value="2015-2019" data-min="2015" data-max="2019">2015–2019 年</option><option value="2010-2014" data-min="2010" data-max="2014">2010–2014 年</option><option value="2005-2009" data-min="2005" data-max="2009">2005–2009 年</option><option value="2000-2004" data-min="2000" data-max="2004">2000–2004 年</option><option value="1990-1999" data-min="1990" data-max="1999">1990–1999 年</option><option value="-1989" data-max="1989">1990 年以前</option></select></div>
+        <div class="form-group"><label class="filter-label" for="m-age">房龄</label><select id="m-age"><option value="">不限</option><option value="0-5" data-min="0" data-max="5">5 年以内</option><option value="6-10" data-min="6" data-max="10">6–10 年</option><option value="11-20" data-min="11" data-max="20">11–20 年</option><option value="21-30" data-min="21" data-max="30">21–30 年</option><option value="31-" data-min="31">30 年以上</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="filter-label" for="m-orientation">朝向</label><select id="m-orientation"><option value="">不限</option><option value="南">南</option><option value="北">北</option><option value="东">东</option><option value="西">西</option><option value="南北">南北</option><option value="东南">东南</option><option value="西南">西南</option><option value="东北">东北</option><option value="西北">西北</option></select></div>
+        <div class="form-group"><label class="filter-label" for="m-decoration">装修</label><select id="m-decoration"><option value="">不限</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="filter-label" for="m-building">建筑类型</label><select id="m-building"><option value="">不限</option></select></div>
+        <div class="form-group"><label class="filter-label" for="m-floor">楼层位置</label><select id="m-floor"><option value="">不限</option><option value="低">低楼层</option><option value="中">中楼层</option><option value="高">高楼层</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="filter-label" for="m-floor-exact">具体楼层</label><select id="m-floor-exact"><option value="">不限</option></select></div>
+        <div class="form-group"><label class="filter-label" for="m-area">建筑面积</label><select id="m-area"><option value="">不限</option><option value="-50" data-max="50">50㎡ 以下</option><option value="50-70" data-min="50" data-max="70">50–70㎡</option><option value="70-90" data-min="70" data-max="90">70–90㎡</option><option value="90-120" data-min="90" data-max="120">90–120㎡</option><option value="120-150" data-min="120" data-max="150">120–150㎡</option><option value="150-200" data-min="150" data-max="200">150–200㎡</option><option value="200-" data-min="200">200㎡ 以上</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="filter-label" for="m-tf-min">总楼高下限（层）</label><input id="m-tf-min" type="number" min="1" placeholder="不限"></div>
+        <div class="form-group"><label class="filter-label" for="m-tf-max">总楼高上限（层）</label><input id="m-tf-max" type="number" min="1" placeholder="不限"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="filter-label" for="m-tp-min">总价下限 万元</label><input id="m-tp-min" type="number" min="0" placeholder="不限"></div>
+        <div class="form-group"><label class="filter-label" for="m-tp-max">总价上限 万元</label><input id="m-tp-max" type="number" min="0" placeholder="不限"></div>
+      </div>
+      <div class="map-actions">
+        <button class="btn accent" id="m-apply"><svg class="ic" aria-hidden="true"><use href="#ic-check"></use></svg>应用筛选</button>
+        <button class="btn ghost" id="m-reset"><svg class="ic" aria-hidden="true"><use href="#ic-rotate"></use></svg>重置</button>
+      </div>
+      <div class="layer-box">
+        <div class="layer-head"><svg class="ic" aria-hidden="true"><use href="#ic-layers"></use></svg><span>地图图层</span></div>
+        <div class="switch-line" style="margin-bottom:8px">
+          <label class="filter-label" style="margin:0" for="m-metric">区县面填色指标</label>
+          <select id="m-metric"><option value="reference">行情参考均价</option><option value="listing">挂牌样本均价</option></select>
+        </div>
+        <div class="district-scale" id="district-scale" aria-label="区县均价面价格分层">
+          <div class="district-scale-bar" aria-hidden="true"><i style="background:#0f6f8a"></i><i style="background:#2f9e8f"></i><i style="background:#8fbf73"></i><i style="background:#d9a441"></i><i style="background:#e08a4c"></i><i style="background:#c8435a"></i></div>
+          <div class="district-scale-labels"><span>&lt;5千</span><span>5千–7.5千</span><span>7.5千–9千</span><span>9千–1.05万</span><span>1.05万–1.4万</span><span>≥1.4万</span></div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="l-districts" checked> 区县均价面</label>
+        <label class="toggle"><input type="checkbox" id="l-streets" checked> 街道/板块均价</label>
+        <label class="toggle"><input type="checkbox" id="l-listings" checked> 房源位置点</label>
+        <label class="toggle"><input type="checkbox" id="l-communities"> 小区质心</label>
+        <label class="toggle"><input type="checkbox" id="l-poi" checked> OSM 核心 POI（图标与名称）</label>
+        <label class="toggle"><input type="checkbox" id="l-osm-names" checked> OSM 全部地名</label>
+        <div class="bld-legend" aria-label="房源楼型图标图例">
+          <div class="bld-legend-head"><span>房源楼型图标</span><em>颜色＝单价</em></div>
+          <div class="bld-legend-grid">
+            <span><svg class="bld-glyph" aria-hidden="true"><use href="#ic-bld-high"></use></svg>高层</span>
+            <span><svg class="bld-glyph" aria-hidden="true"><use href="#ic-bld-mid"></use></svg>小高层</span>
+            <span><svg class="bld-glyph" aria-hidden="true"><use href="#ic-bld-multi"></use></svg>多层</span>
+            <span><svg class="bld-glyph" aria-hidden="true"><use href="#ic-bld-low"></use></svg>低层</span>
+            <span><svg class="bld-glyph" aria-hidden="true"><use href="#ic-bld-garden"></use></svg>洋楼</span>
+            <span><svg class="bld-glyph" aria-hidden="true"><use href="#ic-bld-villa"></use></svg>别墅</span>
+            <span><svg class="bld-glyph" aria-hidden="true"><use href="#ic-bld-residential"></use></svg>住宅</span>
+          </div>
+        </div>
+        <div class="poi-filter" id="poi-filter" aria-label="核心 POI 图标筛选">
+          <div class="poi-filter-head"><span>核心 POI 图标</span><em>街区级显示 · 自动避让</em></div>
+          <div class="poi-chip-grid">
+            <label class="poi-chip" style="--c:#2563eb" title="地铁站 210 个"><input type="checkbox" data-poi-cat="subway" checked><span class="poi-chip-face"><svg class="ic" aria-hidden="true"><use href="#ic-poi-subway"></use></svg>地铁<em>210</em></span></label>
+            <label class="poi-chip" style="--c:#d97706" title="学校 478 个"><input type="checkbox" data-poi-cat="school" checked><span class="poi-chip-face"><svg class="ic" aria-hidden="true"><use href="#ic-poi-school"></use></svg>学校<em>478</em></span></label>
+            <label class="poi-chip" style="--c:#e11d48" title="医院 70 个"><input type="checkbox" data-poi-cat="hospital" checked><span class="poi-chip-face"><svg class="ic" aria-hidden="true"><use href="#ic-poi-hospital"></use></svg>医院<em>70</em></span></label>
+            <label class="poi-chip" style="--c:#15803d" title="公园 140 个"><input type="checkbox" data-poi-cat="park" checked><span class="poi-chip-face"><svg class="ic" aria-hidden="true"><use href="#ic-poi-park"></use></svg>公园<em>140</em></span></label>
+            <label class="poi-chip" style="--c:#7c3aed" title="商场 36 个"><input type="checkbox" data-poi-cat="shopping" checked><span class="poi-chip-face"><svg class="ic" aria-hidden="true"><use href="#ic-poi-mall"></use></svg>商场<em>36</em></span></label>
+          </div>
+        </div>
+        <details class="osm-layer-filter" id="osm-layer-filter" open>
+          <summary>OSM 名称图层筛选（<span id="osm-group-summary">全部显示</span>）</summary>
+          <div class="osm-filter-grid">
+            <label><input type="checkbox" data-osm-group="place-major" checked> 城市/街镇/片区 <em>217</em></label>
+            <label><input type="checkbox" data-osm-group="place-detail" checked> 社区/街区 <em>23</em></label>
+            <label><input type="checkbox" data-osm-group="place-village" checked> 村庄/小地名 <em>1,895</em></label>
+            <label><input type="checkbox" data-osm-group="road-major" checked> 主干道名称 <em>2,199</em></label>
+            <label><input type="checkbox" data-osm-group="road-minor" checked> 小类道路名称 <em>589</em></label>
+            <label><input type="checkbox" data-osm-group="water" checked> 水系/河道 <em>143</em></label>
+            <label><input type="checkbox" data-osm-group="green" checked> 公园绿地 <em>175</em></label>
+            <label><input type="checkbox" data-osm-group="rail" checked> 轨道线名 <em>323</em></label>
+            <label><input type="checkbox" data-osm-group="landuse" checked> 用地名称 <em>1,307</em></label>
+            <label><input type="checkbox" data-osm-group="poi" checked> POI 名称 <em>934</em></label>
+          </div>
+          <div class="osm-filter-actions"><button type="button" data-osm-select="all">全选</button><button type="button" data-osm-select="none">清空</button></div>
+        </details>
+        <div class="switch-line" style="margin-top:9px;margin-bottom:7px">
+          <label class="filter-label" style="margin:0" for="m-admin">行政边界对照</label>
+          <select id="m-admin"><option value="">不叠加</option><option value="zz_osm_admin.geojson">OpenStreetMap</option><option value="zz_overture_admin.geojson">Overture Maps</option><option value="zz_geoboundaries_admin.geojson">geoBoundaries</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <span>© OpenStreetMap contributors</span>
+      <span class="foot-sep"></span>
+      <a href="/docs/METHODOLOGY.md" target="_blank" rel="noopener">数据说明</a>
+    </div>
+  </aside>
+  <div class="panel-resizer" id="panel-resizer" role="separator" aria-orientation="vertical" tabindex="0" aria-label="拖动调整左侧栏宽度" title="拖动调整左侧栏宽度"></div>
+  <main class="map-main">
+    <div class="map-stage">
+      <div class="map-canvas-wrap">
+        <div id="map" aria-label="郑州房产地图"></div>
+        <div class="map-progress" id="map-progress" hidden role="status" aria-live="polite">
+          <span class="map-progress-label" id="map-progress-label">正在加载数据…</span>
+          <i class="map-progress-track"><b></b></i>
+        </div>
+        <div class="map-zoom" role="group" aria-label="地图缩放">
+          <button type="button" id="map-zoom-in" aria-label="放大" title="放大"><svg class="ic" aria-hidden="true"><use href="#ic-plus"></use></svg></button>
+          <button type="button" id="map-zoom-out" aria-label="缩小" title="缩小"><svg class="ic" aria-hidden="true"><use href="#ic-minus"></use></svg></button>
+        </div>
+        <div class="map-loading" id="map-loading"><span class="loading-ring"></span>正在加载地图与房产数据…</div>
+      </div>
+      <aside class="result-panel" id="result-panel" aria-label="房源列表" hidden>
+        <header class="result-head">
+          <div class="result-head-main">
+            <span class="result-kicker">LISTINGS</span>
+            <h2>房源列表</h2>
+            <div class="result-sub"><span id="result-scope">郑州</span><span class="result-dot"></span><span>共 <b id="result-total">0</b> 套</span></div>
+          </div>
+          <button type="button" class="result-close" id="result-close" aria-label="关闭房源列表" title="关闭列表"><svg class="ic" aria-hidden="true"><use href="#ic-x"></use></svg></button>
+        </header>
+        <div class="result-filters">
+          <div class="result-search">
+            <svg class="ic" aria-hidden="true"><use href="#ic-search"></use></svg>
+            <input id="rf-q" type="search" placeholder="在列表内搜索标题、小区或关键词" autocomplete="off" spellcheck="false" aria-label="在列表内搜索">
+            <button type="button" class="result-search-clear" id="rf-q-clear" hidden aria-label="清空列表搜索"><svg class="ic" aria-hidden="true"><use href="#ic-x"></use></svg></button>
+          </div>
+          <div class="result-filter-grid">
+            <label><span>户型</span><select id="rf-rooms"><option value="">不限</option><option value="1">一室</option><option value="2">二室</option><option value="3">三室</option><option value="4">四室</option><option value="5">五室及以上</option></select></label>
+            <label><span>总价</span><select id="rf-total"><option value="">不限</option><option value="<50" data-max="50">50 万以下</option><option value="50-100" data-min="50" data-max="100">50–100 万</option><option value="100-150" data-min="100" data-max="150">100–150 万</option><option value="150-200" data-min="150" data-max="200">150–200 万</option><option value="200-300" data-min="200" data-max="300">200–300 万</option><option value="300-500" data-min="300" data-max="500">300–500 万</option><option value=">=500" data-min="500">500 万以上</option></select></label>
+            <label><span>单价</span><select id="rf-unit"><option value="">不限</option><option value="<7000" data-max="7000">7 千以下</option><option value="7000-10000" data-min="7000" data-max="10000">7 千–1 万</option><option value="10000-14000" data-min="10000" data-max="14000">1 万–1.4 万</option><option value="14000-20000" data-min="14000" data-max="20000">1.4 万–2 万</option><option value=">=20000" data-min="20000">2 万以上</option></select></label>
+            <label><span>排序</span><select id="rf-sort"><option value="recent" selected>最新入库</option><option value="unit_desc">单价从高到低</option><option value="unit_asc">单价从低到高</option><option value="total_desc">总价从高到低</option><option value="total_asc">总价从低到高</option><option value="area_desc">面积从大到小</option><option value="house_age_asc">房龄从新到旧</option></select></label>
+          </div>
+          <div class="result-filter-foot">
+            <span id="result-base-note">未叠加左侧筛选</span>
+            <div class="result-filter-actions">
+              <button type="button" id="rf-clear-base" hidden>清除左侧筛选</button>
+              <button type="button" id="rf-reset">清空列表筛选</button>
+            </div>
+          </div>
+        </div>
+        <div class="result-body" id="result-body">
+          <div class="result-list" id="result-list" aria-live="polite"></div>
+          <div class="result-empty" id="result-empty" hidden></div>
+          <div class="result-more-wrap" id="result-more-wrap"></div>
+        </div>
+      </aside>
+      <aside class="fav-panel" id="fav-panel" aria-label="收藏夹" hidden>
+        <header class="result-head">
+          <div class="result-head-main">
+            <span class="result-kicker">FAVORITES</span>
+            <h2>收藏夹</h2>
+            <div class="result-sub"><span>共 <b id="fav-total">0</b> 套</span><span class="result-dot"></span><span>保存在本浏览器</span></div>
+          </div>
+          <button type="button" class="result-close" id="fav-close" aria-label="关闭收藏夹" title="关闭收藏夹"><svg class="ic" aria-hidden="true"><use href="#ic-x"></use></svg></button>
+        </header>
+        <div class="result-body">
+          <div class="fav-list" id="fav-list" aria-live="polite"></div>
+          <div class="result-empty" id="fav-empty" hidden></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<footer class="made-by" aria-label="制作署名"><span class="made-line"></span><span>Made by Open GIS Contributors</span></footer>
+
+<div class="loan-modal" id="loan-modal" hidden role="dialog" aria-modal="true" aria-labelledby="loan-title">
+  <div class="loan-dialog" role="document">
+    <div class="loan-head">
+      <div>
+        <span class="eyebrow">Loan Calculator</span>
+        <h2 id="loan-title">贷款计算器</h2>
+      </div>
+      <button type="button" class="loan-close" id="loan-close" aria-label="关闭">×</button>
+    </div>
+    <div class="loan-body">
+      <div class="loan-pick">
+        <label class="loan-label" for="loan-listing">选择房源</label>
+        <select id="loan-listing" class="loan-select"></select>
+        <div class="loan-selected" id="loan-selected"></div>
+      </div>
+      <div class="loan-grid">
+        <div class="loan-form">
+          <div class="loan-row">
+            <div class="loan-field">
+              <label class="loan-label" for="loan-price">房源总价（万元）</label>
+              <input id="loan-price" class="loan-input" type="number" min="1" max="100000" step="0.1" value="200" inputmode="decimal">
+            </div>
+            <div class="loan-field">
+              <label class="loan-label" for="loan-down">首付比例（%）</label>
+              <input id="loan-down" class="loan-input" type="number" min="15" max="100" step="0.5" value="15" inputmode="decimal">
+            </div>
+          </div>
+          <div class="loan-row">
+            <div class="loan-field">
+              <label class="loan-label" for="loan-mode">贷款方式</label>
+              <select id="loan-mode" class="loan-select">
+                <option value="combo">组合贷款（公积金 + 商贷）</option>
+                <option value="gjj">公积金贷款</option>
+                <option value="commercial">商业贷款</option>
+              </select>
+            </div>
+            <div class="loan-field" id="loan-suite-field">
+              <label class="loan-label" for="loan-suite">公积金套数认定</label>
+              <select id="loan-suite" class="loan-select">
+                <option value="first">首套 / 首次使用</option>
+                <option value="second">二套 / 二次使用</option>
+              </select>
+            </div>
+          </div>
+          <div class="loan-row">
+            <div class="loan-field">
+              <label class="loan-label" for="loan-term">贷款期限</label>
+              <select id="loan-term" class="loan-select"></select>
+            </div>
+            <div class="loan-field">
+              <label class="loan-label" for="loan-repay">还款方式</label>
+              <select id="loan-repay" class="loan-select">
+                <option value="equal_payment">等额本息</option>
+                <option value="equal_principal">等额本金</option>
+              </select>
+            </div>
+          </div>
+          <div class="loan-row">
+            <div class="loan-field" id="loan-gjj-rate-field">
+              <label class="loan-label" for="loan-rate-gjj">公积金年利率（%）</label>
+              <input id="loan-rate-gjj" class="loan-input" type="number" min="0" max="20" step="0.001" value="2.6" inputmode="decimal">
+            </div>
+            <div class="loan-field" id="loan-com-rate-field">
+              <label class="loan-label" for="loan-rate-com">商贷年利率（%）</label>
+              <input id="loan-rate-com" class="loan-input" type="number" min="0" max="20" step="0.001" value="3" inputmode="decimal">
+            </div>
+          </div>
+          <div class="loan-row" id="loan-multi-row">
+            <label class="loan-check"><input type="checkbox" id="loan-multi"> 多子女家庭（公积金最高额度上浮 20%）</label>
+          </div>
+          <div class="loan-actions">
+            <button type="button" class="loan-btn" id="loan-reset">重置</button>
+            <button type="button" class="loan-btn" id="loan-rates-reset">恢复当前利率</button>
+          </div>
+          <div class="loan-rate-note">利率口径 2027-01-01 · 可手动修改，切换期限或套数自动匹配公积金利率</div>
+        </div>
+        <div class="loan-result">
+          <div class="loan-summary" id="loan-summary"></div>
+          <div class="loan-warn" id="loan-warn" hidden></div>
+          <div class="loan-table-wrap" id="loan-breakdown"></div>
+          <details class="loan-schedule" id="loan-schedule">
+            <summary>还款计划（按年）</summary>
+            <div class="loan-schedule-wrap" id="loan-schedule-body"></div>
+          </details>
+        </div>
+      </div>
+      <details class="loan-policy">
+        <summary>政策与利率口径（2027-01-01 整理）</summary>
+        <div class="loan-policy-body">
+          <ul>
+            <li><b>公积金贷款利率</b>（2025-05-08 起，郑州）：首套 5 年以下（含）<b>2.10%</b>、5 年以上 <b>2.60%</b>；二套 5 年以下（含）<b>2.525%</b>、5 年以上 <b>3.075%</b>。</li>
+            <li><b>公积金贷款额度与首付</b>：首套 / 首次使用最高 <b>130 万元</b>，二套 / 二次使用最高 <b>100 万元</b>；多子女家庭最高额度上浮 20%（156 / 120 万元）。多子女家庭购买第二套改善性住房、结清上一笔公积金贷款后，可按首套政策执行（最高 156 万元、首套利率），计算时请选择“首套 / 首次使用”并勾选多子女。新建商品住房、二手房公积金贷款比例不超过房产总价 80%，即纯公积金首付最低 20%。</li>
+            <li><b>公积金贷款期限与条件</b>：最长 30 年；二手房贷款年限 + 房屋建成年限不超过 50 年；贷款到期年龄上限男 68 周岁、女 63 周岁；月还款额不超过家庭收入 60%；需连续、正常缴存 6 个月（含）以上；拟购住房所在区（县、市）已有 2 套及以上住房，或上笔公积金贷款未结清，不能办理。</li>
+            <li><b>商业贷款</b>（郑州现行市场口径）：首套、二套最低首付统一 <b>15%</b>；按 5 年期以上 LPR <b>3.5%</b>（2026-12-21 报价）减 50BP，即约 <b>3.00%</b> 估算；1 年期 LPR 为 3.0%。实际利率、额度和期限以银行审批为准。</li>
+            <li><b>组合贷款</b>：公积金部分按最高额度与“不超过总价 80%”计算，剩余部分用商贷补足；总首付最低 15%；公积金与商贷分别按各自利率计息。</li>
+            <li><b>计算器口径</b>：等额本息、等额本金均按月计息；公积金利率按期限（≤5 年 / &gt;5 年）与套数自动匹配；二手房公积金贷款期限按所选房源房龄自动限制；2026 年阶段性“结清后改善型按首次贷款”政策标注实施至 2026-12-31，是否延续以最新公告为准；未考虑提前还款、LPR 重定价、公积金账户余额与家庭收入认定。</li>
+          </ul>
+          <p>来源：<a href="https://zzgjj.zhengzhou.gov.cn/gjjd/10004655.jhtml" target="_blank" rel="noopener">郑州住房公积金管理中心《住房公积金贷款须知》</a>（2025-09-08）；<a href="https://zzgjj.zhengzhou.gov.cn/zxindt/9291816.jhtml" target="_blank" rel="noopener">《关于下调个人住房公积金贷款利率的通知》</a>（2025-05-08）；<a href="https://zzgjj.zhengzhou.gov.cn/gjjd/10067939.jhtml" target="_blank" rel="noopener">《关于进一步稳定房地产市场的通知》公积金政策解读</a>（2026-04-16）；<a href="https://www.henan.gov.cn/2026/04-22/3344891.html" target="_blank" rel="noopener">河南省人民政府门户网站</a>（2026-04-22）；<a href="https://finance.cnr.cn/ycbd/20261221/t20261221_527911145.shtml" target="_blank" rel="noopener">2026-12-21 LPR 报价（央广网）</a>；<a href="https://wap.zzwb.cn/news/371816.html" target="_blank" rel="noopener">郑州晚报（2026-01-15）</a>；<a href="http://m.fangchan.com/data/13/2026-07-07/7480073998081265853.html" target="_blank" rel="noopener">克而瑞《2026 年上半年郑州房地产市场研究报告》</a>。</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="bootstrap.js"></script>
+<script src="assets/listing_shots.js?v=20270102c"></script>
+<script src="assets/app.js?v=20270102j"></script>
+<script src="assets/loan.js?v=20270102c"></script>
+  <script src="assets/osm_labels.js?v=20270102c"></script>
+  <script src="assets/map.js?v=20270102k"></script>
+</body>
+</html>

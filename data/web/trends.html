@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="郑州二手房参考均价走势、区县价格比较与挂牌单价分布。">
+  <title>价格行情 · 郑州房产地理信息系统</title>
+  <link rel="stylesheet" href="assets/app.css">
+  <link rel="stylesheet" href="assets/business.css?v=20270101c">
+</head>
+<body data-page="trends">
+<header class="site-header">
+  <div class="wrap inner">
+    <a class="brand" href="map" aria-label="郑州房产地理信息系统首页">
+      <span class="brand-mark">郑</span>
+      <span class="brand-name"><strong>郑州房产地理信息系统</strong><span>ZHENGZHOU REAL ESTATE GIS</span></span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="map">地图</a><a class="active" href="trends">行情</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="page-hero">
+    <h1>价格行情</h1>
+  </section>
+
+  <section class="kpi-row" aria-label="关键指标">
+    <div class="kpi"><span>郑州 · 最新参考均价</span><strong id="kpi-city">—</strong><small id="kpi-city-sub">房天下 2026 年 12 月</small></div>
+    <div class="kpi"><span>参考均价环比</span><strong id="kpi-mom">—</strong><small>较上月，由公开月度序列计算</small></div>
+    <div class="kpi"><span>区县最高 / 最低</span><strong id="kpi-range" style="font-size:24px;line-height:1.65">—</strong><small>十个中心城区单元参考均价</small></div>
+    <div class="kpi"><span>入库挂牌样本</span><strong id="kpi-samples">—</strong><small id="kpi-samples-sub">用于分布图的有效单价记录</small></div>
+  </section>
+
+  <section class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-head">
+        <div><h3>郑州与选区的价格轨迹</h3><div class="sub">月度参考均价 · 元/㎡ · 数据源：房天下查房价</div></div>
+        <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+          <select id="trend-district" aria-label="对比区县" style="border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;font-size:11px"></select>
+          <div class="seg" id="range-seg"><button data-months="12" class="active">近 12 月</button><button data-months="24">近 24 月</button><button data-months="36">近 36 月</button></div>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="trend-chart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head"><div><h3>十个中心城区单元</h3><div class="sub">最新参考均价比较 · 元/㎡</div></div></div>
+      <div class="chart-box"><canvas id="district-chart"></canvas></div>
+    </div>
+  </section>
+
+  <section class="chart-grid two">
+    <div class="chart-card">
+      <div class="chart-head">
+        <div><h3>入库挂牌单价分布</h3><div class="sub">每 2,000 元/㎡ 一档 · 仅本次快照中有效单价</div></div>
+        <select id="dist-district" aria-label="分布区域筛选" style="border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;font-size:11px"><option value="">郑州市全部采集记录</option></select>
+      </div>
+      <div class="chart-box short"><canvas id="dist-chart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head"><div><h3>榜单速览</h3><div class="sub">最新月份 · 参考均价与环比</div></div></div>
+      <div id="ranking" style="display:flex;flex-direction:column;gap:9px;margin-top:5px"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:23px;padding-bottom:0">
+    <div class="section-head">
+      <div><h2>参考行情与入库样本对照</h2></div>
+    </div>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead><tr><th>排序</th><th>区县 / 功能区</th><th>最新参考均价</th><th>参考环比</th><th>参考周期</th><th>入库挂牌数</th><th>入库小区数</th><th>挂牌样本均价</th><th>样本与参考差</th><th>来源构成</th></tr></thead>
+        <tbody id="district-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div><a class="brand" href="map"><span class="brand-mark">郑</span><span class="brand-name"><strong>郑州房产地理信息系统</strong><span>ZHENGZHOU REAL ESTATE GIS</span></span></a></div>
+    <div class="footer-links"><a href="map">打开地图</a></div>
+  </div>
+</footer>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="bootstrap.js"></script>
+<script src="assets/app.js?v=20270102j"></script>
+<script src="assets/trends.js?v=20270101i"></script>
+</body>
+</html>

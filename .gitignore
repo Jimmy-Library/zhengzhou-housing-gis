@@ -1,0 +1,29 @@
+# 数据与中间产物（由 scripts/ 生成，不入库）
+data/*.sqlite3
+data/*.csv
+data/*.gz
+data/geo/
+data/derived/
+raw/
+work/
+logs/
+
+# 登录态 / 凭据 —— 绝不入库
+work/login/
+*.session
+cookies*.json
+state_*.json
+.env
+*.local
+
+# Python / 编辑器
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
+.DS_Store
+
+# 截图与临时文件
+previews/
+*.log
